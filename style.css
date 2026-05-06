@@ -1,0 +1,10 @@
+#gameContainer {
+    display: flex;
+    justify-content: center;
+    
+}
+
+canvas {
+    border: 1px solid black;
+    background-color: rgb(33, 33, 33);
+}

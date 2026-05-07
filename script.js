@@ -12,6 +12,7 @@ let burstCooldownTimer = 0;
 const enemies = [];
 let enemySpawnTimer = 0;
 let enemySpawnDelay = 50;
+let score = 0;
 
 document.addEventListener("keydown", function(e) {
     keys[e.code] = true;
@@ -21,6 +22,18 @@ document.addEventListener("keyup", function(e) {
     keys[e.code] = false;
 });
 
+document.addEventListener("blur", function() {
+    for (let key in keys) {
+        keys[key] = false;
+    }
+});
+
+window.addEventListener("focus", function() {
+    for (let key in keys) {
+        keys[key] = false;
+    }
+});
+
 function startGame() {
     myGameArea.start();
     objetoPlayer = new component(50, 30, "blue", 10, 240, "triangleplayer");
@@ -28,6 +41,11 @@ function startGame() {
 
 function updateGameArea() {
     myGameArea.clear();
+
+    let ctx = myGameArea.context;
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Pontos: " + score, 10, 30);
 
     var normalSpeed = 5;
     var focusSpeed = 2.5;
@@ -98,7 +116,14 @@ function updateGameArea() {
 
     if (enemySpawnTimer <= 0) {
         let y = Math.random() * (myGameArea.canvas.height - 30);
-        enemies.push(new Enemy(myGameArea.canvas.width, y, 2, 10));
+        //enemies.push(new Enemy(myGameArea.canvas.width, y, 2, 10));
+        //enemySpawnTimer = enemySpawnDelay;
+        let difficultyLevel = Math.floor(score / 10);
+
+        let enemySpeed = 2 + difficultyLevel * 0.3;
+        let currentSpawnDelay = Math.max(15, enemySpawnDelay - difficultyLevel * 3);
+
+        enemies.push(new Enemy(myGameArea.canvas.width, y, enemySpeed, 10));
         enemySpawnTimer = enemySpawnDelay;
     }
     else {
@@ -128,6 +153,7 @@ function updateGameArea() {
 
                 if (enemies[i].hp <= 0) {
                     enemies.splice(i, 1);
+                    score++;
                 }
                 break;
             }
@@ -184,6 +210,17 @@ function component(width, height, color, x, y, forma) {
     this.newPos = function() {
             this.x += this.speedX;
             this.y += this.speedY;   
+
+            if (this.x < 0) this.x = 0;
+            if (this.y < 0) this.y = 0;
+
+            if (this.x + this.width > myGameArea.canvas.width) {
+                this.x = myGameArea.canvas.width - this.width;
+        }
+
+            if (this.y + this.height > myGameArea.canvas.height) {
+                this.y = myGameArea.canvas.height - this.height;
+        }
         }
 
 }
